@@ -7,9 +7,9 @@ const BO = "backoffice-service/api";
 
 export const ENDPOINT = {
   auth: {
-    login: "auth-service/api/auth/login",
-    refreshToken: "auth-service/api/auth/refresh",
-    logout: "auth-service/api/auth/logout",
+    login: "auth-service/api/auth/staff/login",
+    refreshToken: "auth-service/api/auth/staff/refresh",
+    logout: "auth-service/api/auth/staff/logout",
   },
   businessType: {
     list: `${BO}/business-type`,

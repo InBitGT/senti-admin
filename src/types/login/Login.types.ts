@@ -11,6 +11,6 @@ export interface LoginResponse {
 }
 
 export interface RefreshTokenRequest {
-  user_id: number;
+  staff_id: number;
   refresh_token: string;
 }

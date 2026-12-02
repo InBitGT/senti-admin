@@ -31,7 +31,7 @@ const requestNewToken = async (): Promise<string> => {
 
     const { data } = await axios.post<ApiResponse<LoginResponse>>(
       `${API_BASE_URL}${ENDPOINT.auth.refreshToken}`,
-      { user_id: claims?.sub, refresh_token: refreshToken },
+      { staff_id: claims?.sub, refresh_token: refreshToken },
     );
 
     const session = data?.data;

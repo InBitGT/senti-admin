@@ -14,9 +14,9 @@ export async function loginFn(credentials: LoginCredentials) {
   return response.data;
 }
 
-export async function logoutFn(idUser: number) {
+export async function logoutFn(staffId: number) {
   const data = {
-    user_id: idUser,
+    staff_id: staffId,
   };
   const response = await post<LoginResponse>(ENDPOINT.auth.logout, data);
 

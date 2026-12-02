@@ -119,7 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (!ready || !isAuthenticated || !claims) return <FullScreenLoader />;
 
-  const initials = (claims.username || claims.email || "?").slice(0, 2).toUpperCase();
+  const initials = (claims.full_name || claims.email || "?").slice(0, 2).toUpperCase();
 
   return (
     <div className="flex min-h-screen flex-1">
@@ -163,7 +163,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex-1" />
           <div className="flex items-center gap-3">
             <div className="hidden flex-col items-end leading-tight sm:flex">
-              <span className="text-sm font-medium">{claims.username}</span>
+              <span className="text-sm font-medium">{claims.full_name}</span>
               <span className="text-xs text-muted-foreground">{claims.email}</span>
             </div>
             <div className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
