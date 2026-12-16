@@ -12,13 +12,17 @@ import { formatDate, formatInterval, formatMoney } from "@/lib/format";
 import { useSubscriptions } from "@/src/hooks";
 import type { SubscriptionStatus } from "@/src/types";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { use, useState } from "react";
 
-export default function SubscriptionsPage() {
+export default function SubscriptionsPage({ searchParams }: { searchParams: Promise<{ tenant_id?: string; plan_id?: string }> }) {
+  const initial = use(searchParams);
   const router = useRouter();
-  const [tenantInput, setTenantInput] = useState("");
-  const [planInput, setPlanInput] = useState("");
-  const [filters, setFilters] = useState<{ tenant_id?: number; plan_id?: number }>({});
+  const [tenantInput, setTenantInput] = useState(initial.tenant_id ?? "");
+  const [planInput, setPlanInput] = useState(initial.plan_id ?? "");
+  const [filters, setFilters] = useState<{ tenant_id?: number; plan_id?: number }>({
+    tenant_id: toOptionalNumber(initial.tenant_id ?? ""),
+    plan_id: toOptionalNumber(initial.plan_id ?? ""),
+  });
   const [statuses, setStatuses] = useState<SubscriptionStatus[]>([]);
   const [page, setPage] = useState(1);
 
