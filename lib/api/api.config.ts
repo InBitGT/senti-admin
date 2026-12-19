@@ -73,6 +73,7 @@ export const ENDPOINT = {
     byId: (id: Id) => `${BO}/payment/${id}`,
     refunds: (id: Id) => `${BO}/payment/${id}/refund`,
     disputes: (query?: Query) => `${BO}/dispute${buildQuery(query)}`,
+    billingCustomers: (query?: Query) => `${BO}/billing-customer${buildQuery(query)}`,
   },
   webhook: {
     list: (query?: Query) => `${BO}/webhook-event${buildQuery(query)}`,

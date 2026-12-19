@@ -156,3 +156,28 @@ export interface Dispute {
   created_at: string;
   update_at: string;
 }
+
+export type BillingCardFilter = "" | "with" | "without";
+
+export interface BillingCustomer {
+  id: number;
+  owner_user_id: number;
+  email: string;
+  full_name: string;
+  nit: string;
+  recurrente_customer_id: string | null;
+  card_brand: string | null;
+  card_last4: string | null;
+  tenant_ids: number[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BillingCustomerFilters {
+  search?: string;
+  owner_user_id?: number;
+  tenant_id?: number;
+  card?: BillingCardFilter;
+  page?: number;
+  page_size?: number;
+}

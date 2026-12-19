@@ -97,6 +97,7 @@ function AssignOwnerDialog({ tenantId, member, onClose }: { tenantId: number; me
 export default function TenantPage({ params }: { params: Promise<{ id: string }> }) {
   const id = Number(use(params).id);
   const { detail, members } = useTenant(id);
+  const ownerId = members.data?.find((m) => m.is_owner)?.user_id;
   const businessTypes = useBusinessTypes().list;
   const [editing, setEditing] = useState(false);
   const [newOwner, setNewOwner] = useState<TenantMember | null>(null);
@@ -154,6 +155,14 @@ export default function TenantPage({ params }: { params: Promise<{ id: string }>
             </Link>
             <Link href={`/payments?tenant_id=${t.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
               Ver pagos
+            </Link>
+            <Link
+              href={
+                ownerId ? `/billing-customers?owner_user_id=${ownerId}` : `/billing-customers?tenant_id=${t.id}`
+              }
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              Ver datos de facturación
             </Link>
           </div>
 

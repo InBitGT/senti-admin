@@ -7,6 +7,7 @@ import { cn } from "cn";
 import {
   Building2Icon,
   CreditCardIcon,
+  FileTextIcon,
   LayersIcon,
   LayoutDashboardIcon,
   LogOutIcon,
@@ -39,6 +40,7 @@ const NAV = [
     items: [
       { href: "/subscriptions", label: "Suscripciones", icon: RepeatIcon },
       { href: "/payments", label: "Pagos", icon: CreditCardIcon },
+      { href: "/billing-customers", label: "Datos de facturación", icon: FileTextIcon },
       { href: "/disputes", label: "Disputas", icon: ShieldAlertIcon },
     ],
   },

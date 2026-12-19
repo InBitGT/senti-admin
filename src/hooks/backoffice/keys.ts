@@ -1,23 +1,36 @@
+type Id = number | undefined;
+
+const resource = <const N extends string, const P extends readonly string[] = []>(name: N, parts?: P) => {
+  void parts;
+  const all = ["bo", name] as const;
+  const detail = (id: Id) => [...all, "detail", id ?? 0] as const;
+  return {
+    all,
+    lists: () => [...all, "list"] as const,
+    list: <F extends object>(filters?: F) => [...all, "list", filters ?? {}] as const,
+    detail,
+    part: (id: Id, part: P[number]) => [...detail(id), part] as const,
+  };
+};
+
 export const qk = {
-  businessTypes: ["bo", "business-types"] as const,
-  businessType: (id: number) => ["bo", "business-types", id] as const,
-  businessTypeModules: (id: number) => ["bo", "business-types", id, "modules"] as const,
-  moduleCatalog: (businessTypeId?: number) => ["bo", "modules", businessTypeId ?? null] as const,
-  plans: ["bo", "plans"] as const,
-  plan: (id: number) => ["bo", "plans", id] as const,
-  addons: ["bo", "addons"] as const,
-  addon: (id: number) => ["bo", "addons", id] as const,
-  subscriptions: ["bo", "subscriptions"] as const,
-  subscription: (id: number) => ["bo", "subscriptions", id] as const,
-  payments: ["bo", "payments"] as const,
-  payment: (id: number) => ["bo", "payments", id] as const,
-  disputes: ["bo", "disputes"] as const,
-  tenants: ["bo", "tenants"] as const,
-  tenant: (id: number) => ["bo", "tenants", id] as const,
-  migrationStatus: ["bo", "tenants", "migration-status"] as const,
-  deletions: ["bo", "deletions"] as const,
-  webhooks: ["bo", "webhooks"] as const,
-  webhook: (id: number) => ["bo", "webhooks", id] as const,
-  alerts: ["bo", "alerts"] as const,
-  health: ["bo", "health"] as const,
+  businessTypes: resource("business-types", ["modules"]),
+  modules: resource("modules"),
+  plans: resource("plans", ["modules"]),
+  addons: resource("addons"),
+  subscriptions: resource("subscriptions", ["history", "addons", "usage"]),
+  payments: resource("payments", ["refunds"]),
+  disputes: resource("disputes"),
+  billingCustomers: resource("billing-customers"),
+  tenants: {
+    ...resource("tenants", ["members"]),
+    migrationStatus: () => ["bo", "tenants", "migration-status"] as const,
+  },
+  deletions: resource("deletions"),
+  webhooks: resource("webhooks"),
+  operations: {
+    all: ["bo", "operations"] as const,
+    alerts: () => ["bo", "operations", "alerts"] as const,
+    health: () => ["bo", "operations", "health"] as const,
+  },
 };

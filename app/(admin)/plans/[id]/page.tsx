@@ -356,7 +356,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
   const businessTypes = useBusinessTypes().list;
   const catalog = useModuleCatalog();
   const addons = useAddons({ page_size: 100 }).list;
-  const planModules = useQuery({ queryKey: [...qk.plan(plan.id), "modules"], queryFn: () => planService.modules(plan.id) });
+  const planModules = useQuery({ queryKey: qk.plans.part(plan.id, "modules"), queryFn: () => planService.modules(plan.id) });
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 

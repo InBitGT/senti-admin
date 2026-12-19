@@ -5,8 +5,11 @@ import { qk } from "./keys";
 
 export const useBusinessTypes = () => {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: qk.businessTypes });
-  const list = useQuery({ queryKey: qk.businessTypes, queryFn: businessTypeService.list });
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: qk.businessTypes.all });
+    qc.invalidateQueries({ queryKey: qk.modules.all });
+  };
+  const list = useQuery({ queryKey: qk.businessTypes.list(), queryFn: businessTypeService.list });
   const create = useMutation({ mutationFn: businessTypeService.create, onSuccess: refresh });
   const update = useMutation({ mutationFn: businessTypeService.update, onSuccess: refresh });
   const remove = useMutation({ mutationFn: businessTypeService.remove, onSuccess: refresh });
@@ -16,21 +19,21 @@ export const useBusinessTypes = () => {
 
 export const useBusinessTypeModules = (id?: number) =>
   useQuery({
-    queryKey: qk.businessTypeModules(id ?? 0),
+    queryKey: qk.businessTypes.part(id, "modules"),
     queryFn: () => businessTypeService.modules(id as number),
     enabled: !!id,
   });
 
 export const useModuleCatalog = (businessTypeId?: number) =>
   useQuery({
-    queryKey: qk.moduleCatalog(businessTypeId),
+    queryKey: qk.modules.list({ businessTypeId }),
     queryFn: () => businessTypeService.moduleCatalog(businessTypeId),
   });
 
 export const usePlans = (filters?: PlanFilters) => {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: qk.plans });
-  const list = useQuery({ queryKey: [...qk.plans, filters ?? {}], queryFn: () => planService.list(filters) });
+  const refresh = () => qc.invalidateQueries({ queryKey: qk.plans.all });
+  const list = useQuery({ queryKey: qk.plans.list(filters), queryFn: () => planService.list(filters) });
   const create = useMutation({ mutationFn: planService.create, onSuccess: refresh });
   const update = useMutation({ mutationFn: planService.update, onSuccess: refresh });
   const remove = useMutation({ mutationFn: planService.remove, onSuccess: refresh });
@@ -50,12 +53,12 @@ export const usePlans = (filters?: PlanFilters) => {
 };
 
 export const usePlan = (id?: number) =>
-  useQuery({ queryKey: qk.plan(id ?? 0), queryFn: () => planService.get(id as number), enabled: !!id });
+  useQuery({ queryKey: qk.plans.detail(id), queryFn: () => planService.get(id as number), enabled: !!id });
 
 export const useAddons = (filters?: AddonFilters) => {
   const qc = useQueryClient();
-  const refresh = () => qc.invalidateQueries({ queryKey: qk.addons });
-  const list = useQuery({ queryKey: [...qk.addons, filters ?? {}], queryFn: () => addonService.list(filters) });
+  const refresh = () => qc.invalidateQueries({ queryKey: qk.addons.all });
+  const list = useQuery({ queryKey: qk.addons.list(filters), queryFn: () => addonService.list(filters) });
   const create = useMutation({ mutationFn: addonService.create, onSuccess: refresh });
   const update = useMutation({ mutationFn: addonService.update, onSuccess: refresh });
   const remove = useMutation({ mutationFn: addonService.remove, onSuccess: refresh });
@@ -66,4 +69,4 @@ export const useAddons = (filters?: AddonFilters) => {
 };
 
 export const useAddon = (id?: number) =>
-  useQuery({ queryKey: qk.addon(id ?? 0), queryFn: () => addonService.get(id as number), enabled: !!id });
+  useQuery({ queryKey: qk.addons.detail(id), queryFn: () => addonService.get(id as number), enabled: !!id });

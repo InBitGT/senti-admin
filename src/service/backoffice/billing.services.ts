@@ -1,6 +1,8 @@
 import { get, post } from "@/apis";
 import { ENDPOINT } from "@/lib";
 import {
+  BillingCustomer,
+  BillingCustomerFilters,
   CancelInput,
   ChangePlanPreview,
   Dispute,
@@ -56,4 +58,6 @@ export const paymentService = {
     unwrap(await post<{ refund: Refund; payment: Payment }, object>(ENDPOINT.payment.refunds(id), withActor(data)), ["201"]),
   disputes: async (page = 1, pageSize = 20) =>
     unwrap(await get<Paginated<Dispute>>(ENDPOINT.payment.disputes({ page, page_size: pageSize }))),
+  billingCustomers: async (filters?: BillingCustomerFilters) =>
+    unwrap(await get<Paginated<BillingCustomer>>(ENDPOINT.payment.billingCustomers({ ...filters }))),
 };
