@@ -48,3 +48,26 @@ export interface RoleModules {
   role_id: number;
   modules: RoleModule[];
 }
+
+export interface StaffUser {
+  id: number;
+  email: string;
+  full_name: string;
+  role: "admin" | "support";
+  is_active: boolean;
+  created_by: number | null;
+  created_at: string;
+}
+
+export interface StaffCreateInput {
+  email: string;
+  full_name: string;
+  password: string;
+  role: StaffUser["role"];
+}
+
+export interface StaffUpdateInput {
+  full_name?: string;
+  role?: StaffUser["role"];
+  is_active?: boolean;
+}

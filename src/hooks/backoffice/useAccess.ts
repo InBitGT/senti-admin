@@ -1,4 +1,4 @@
-import { menuModuleService, roleService } from "@/src/service";
+import { menuModuleService, roleService, staffService } from "@/src/service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "./keys";
 
@@ -48,4 +48,14 @@ export const useRole = (id?: number) => {
     },
   });
   return { detail, modules, setModules };
+};
+
+export const useStaff = (enabled = true) => {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: qk.staff.all });
+  const list = useQuery({ queryKey: qk.staff.list(), queryFn: staffService.list, enabled });
+  const create = useMutation({ mutationFn: staffService.create, onSuccess: refresh });
+  const update = useMutation({ mutationFn: staffService.update, onSuccess: refresh });
+  const resetPassword = useMutation({ mutationFn: staffService.resetPassword });
+  return { list, create, update, resetPassword };
 };

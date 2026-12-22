@@ -1,6 +1,17 @@
 import { get, post, put, remove } from "@/apis";
 import { ENDPOINT } from "@/lib";
-import { MenuModule, MenuModuleInput, Permission, Role, RoleInput, RoleModule, RoleModules } from "@/src/types";
+import {
+  MenuModule,
+  MenuModuleInput,
+  Permission,
+  Role,
+  RoleInput,
+  RoleModule,
+  RoleModules,
+  StaffCreateInput,
+  StaffUpdateInput,
+  StaffUser,
+} from "@/src/types";
 import { unwrap } from "./helpers";
 
 type OperationResult = { success: boolean; message: string };
@@ -27,4 +38,14 @@ export const roleService = {
   modules: async (id: number) => unwrap(await get<RoleModules>(ENDPOINT.access.roleModules(id))),
   setModules: async ({ id, modules }: { id: number; modules: RoleModule[] }) =>
     unwrap(await put<RoleModules, { modules: RoleModule[] }>(ENDPOINT.access.roleModules(id), { modules })),
+};
+
+export const staffService = {
+  list: async () => unwrap(await get<StaffUser[]>(ENDPOINT.staff.list)) ?? [],
+  create: async (data: StaffCreateInput) =>
+    unwrap(await post<StaffUser, StaffCreateInput>(ENDPOINT.staff.list, data), ["201"]),
+  update: async ({ id, data }: { id: number; data: StaffUpdateInput }) =>
+    unwrap(await put<StaffUser, StaffUpdateInput>(ENDPOINT.staff.byId(id), data)),
+  resetPassword: async ({ id, password }: { id: number; password: string }) =>
+    unwrap(await post<string, { new_password: string }>(ENDPOINT.staff.resetPassword(id), { new_password: password })),
 };

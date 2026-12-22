@@ -31,6 +31,7 @@ export const qk = {
   menuModules: resource("menu-modules"),
   permissions: resource("permissions"),
   roles: resource("roles", ["modules"]),
+  staff: resource("staff"),
   operations: {
     all: ["bo", "operations"] as const,
     alerts: () => ["bo", "operations", "alerts"] as const,

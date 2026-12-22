@@ -7,6 +7,7 @@ import { cn } from "cn";
 import {
   Building2Icon,
   CreditCardIcon,
+  HeadsetIcon,
   FileTextIcon,
   LayersIcon,
   LayoutDashboardIcon,
@@ -27,7 +28,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const NAV = [
+type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; adminOnly?: boolean };
+
+const NAV: { section: string | null; items: NavItem[] }[] = [
   { section: null, items: [{ href: "/dashboard", label: "Panel", icon: LayoutDashboardIcon }] },
   {
     section: "Catálogo",
@@ -59,6 +62,7 @@ const NAV = [
     items: [
       { href: "/menu-modules", label: "Módulos del menú", icon: ListTreeIcon },
       { href: "/roles", label: "Tipos de usuario", icon: UsersIcon },
+      { href: "/staff", label: "Equipo de soporte", icon: HeadsetIcon, adminOnly: true },
     ],
   },
 ];
@@ -73,6 +77,8 @@ function FullScreenLoader() {
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { claims } = useSession();
+  const isAdmin = claims?.role === "admin";
   return (
     <nav className="flex flex-col gap-5 px-3 py-4">
       {NAV.map((group, i) => (
@@ -82,7 +88,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               {group.section}
             </span>
           )}
-          {group.items.map(({ href, label, icon: Icon }) => {
+          {group.items.filter((item) => !item.adminOnly || isAdmin).map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
