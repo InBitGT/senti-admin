@@ -18,6 +18,14 @@ export const ENDPOINT = {
     moduleCatalog: (businessTypeId?: Id) =>
       `${BO}/module${buildQuery({ business_type_id: businessTypeId })}`,
   },
+  access: {
+    menuModules: (query?: Query) => `${BO}/menu-module${buildQuery(query)}`,
+    menuModule: (id: Id) => `${BO}/menu-module/${id}`,
+    permissions: `${BO}/permission`,
+    roles: (query?: Query) => `${BO}/role${buildQuery(query)}`,
+    role: (id: Id) => `${BO}/role/${id}`,
+    roleModules: (id: Id) => `${BO}/role/${id}/module`,
+  },
   tenant: {
     list: `${BO}/tenant`,
     byId: (id: Id) => `${BO}/tenant/${id}`,

@@ -28,6 +28,9 @@ export const qk = {
   },
   deletions: resource("deletions"),
   webhooks: resource("webhooks"),
+  menuModules: resource("menu-modules"),
+  permissions: resource("permissions"),
+  roles: resource("roles", ["modules"]),
   operations: {
     all: ["bo", "operations"] as const,
     alerts: () => ["bo", "operations", "alerts"] as const,

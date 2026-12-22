@@ -10,6 +10,7 @@ import {
   FileTextIcon,
   LayersIcon,
   LayoutDashboardIcon,
+  ListTreeIcon,
   LogOutIcon,
   MenuIcon,
   PuzzleIcon,
@@ -17,6 +18,7 @@ import {
   ShieldAlertIcon,
   StoreIcon,
   Trash2Icon,
+  UsersIcon,
   WebhookIcon,
   XIcon,
 } from "lucide-react";
@@ -50,6 +52,13 @@ const NAV = [
       { href: "/tenants", label: "Tenants", icon: Building2Icon },
       { href: "/webhooks", label: "Webhooks", icon: WebhookIcon },
       { href: "/deletions", label: "Eliminación de datos", icon: Trash2Icon },
+    ],
+  },
+  {
+    section: "Accesos",
+    items: [
+      { href: "/menu-modules", label: "Módulos del menú", icon: ListTreeIcon },
+      { href: "/roles", label: "Tipos de usuario", icon: UsersIcon },
     ],
   },
 ];
@@ -125,7 +134,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-1">
-      {/* Sidebar escritorio */}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-sidebar md:flex">
         <Brand />
         <div className="flex-1 overflow-y-auto">
@@ -133,7 +141,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Sidebar móvil */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />

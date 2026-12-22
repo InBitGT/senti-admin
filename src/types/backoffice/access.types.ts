@@ -1,0 +1,50 @@
+export interface MenuModule {
+  id: number;
+  name: string;
+  description: string;
+  icon: string;
+  path: string;
+  parent_id: number | null;
+  active: boolean;
+  roles_count: number;
+}
+
+export interface MenuModuleInput {
+  name: string;
+  description: string;
+  icon: string;
+  path: string;
+  parent_id: number | null;
+  active?: boolean;
+}
+
+export interface Permission {
+  id: number;
+  key: string;
+  description: string;
+}
+
+export interface Role {
+  id: number;
+  name: string;
+  description: string;
+  active: boolean;
+  users_count: number;
+  created_at: string;
+}
+
+export interface RoleInput {
+  name: string;
+  description: string;
+  active?: boolean;
+}
+
+export interface RoleModule {
+  module_id: number;
+  permissions: string[];
+}
+
+export interface RoleModules {
+  role_id: number;
+  modules: RoleModule[];
+}
