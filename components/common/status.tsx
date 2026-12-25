@@ -56,6 +56,21 @@ const maps = {
     failed: ["Fallido", "danger"],
     canceled: ["Cancelado", "secondary"],
   },
+  campaign: {
+    draft: ["Borrador", "secondary"],
+    sending: ["Enviando", "info"],
+    sent: ["Enviada", "success"],
+    partial: ["Con fallos", "warning"],
+    failed: ["Fallida", "danger"],
+  },
+  emailSend: {
+    pending: ["Pendiente", "secondary"],
+    queued: ["En cola", "info"],
+    sending: ["Enviando", "info"],
+    sent: ["Enviado", "success"],
+    retrying: ["Reintentando", "warning"],
+    failed: ["Fallido", "danger"],
+  },
 } satisfies Record<string, StatusMap>;
 
 export type StatusKind = keyof typeof maps;

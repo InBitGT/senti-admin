@@ -1,6 +1,7 @@
 import { deletionService, tenantService, webhookService } from "@/src/service";
 import { WebhookFilters } from "@/src/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { qk } from "./keys";
 
 export const useTenants = () => {
@@ -12,6 +13,11 @@ export const useTenants = () => {
   const setBusinessType = useMutation({ mutationFn: tenantService.setBusinessType, onSuccess: refresh });
   const assignOwner = useMutation({ mutationFn: tenantService.assignOwner, onSuccess: refresh });
   return { list, migrationStatus, update, setBusinessType, assignOwner };
+};
+
+export const useTenantNames = () => {
+  const list = useQuery({ queryKey: qk.tenants.list(), queryFn: tenantService.list });
+  return useMemo(() => new Map((list.data ?? []).map((t) => [t.id, t.name])), [list.data]);
 };
 
 export const useTenant = (id?: number) => {

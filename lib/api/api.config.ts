@@ -23,6 +23,17 @@ export const ENDPOINT = {
     byId: (id: Id) => `${BO}/staff/${id}`,
     resetPassword: (id: Id) => `${BO}/staff/${id}/reset-password`,
   },
+  campaign: {
+    list: (query?: Query) => `${BO}/email-campaign${buildQuery(query)}`,
+    byId: (id: Id) => `${BO}/email-campaign/${id}`,
+    duplicate: (id: Id) => `${BO}/email-campaign/${id}/duplicate`,
+    preview: `${BO}/email-campaign/preview`,
+    audience: `${BO}/email-campaign/audience`,
+    test: (id: Id) => `${BO}/email-campaign/${id}/test`,
+    send: (id: Id) => `${BO}/email-campaign/${id}/send`,
+    refresh: (id: Id) => `${BO}/email-campaign/${id}/refresh`,
+    recipients: (id: Id, query?: Query) => `${BO}/email-campaign/${id}/recipient${buildQuery(query)}`,
+  },
   access: {
     menuModules: (query?: Query) => `${BO}/menu-module${buildQuery(query)}`,
     menuModule: (id: Id) => `${BO}/menu-module/${id}`,

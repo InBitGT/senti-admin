@@ -9,8 +9,9 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, formatInterval, formatMoney } from "@/lib/format";
-import { useSubscriptions } from "@/src/hooks";
+import { useSubscriptions, useTenantNames } from "@/src/hooks";
 import type { SubscriptionStatus } from "@/src/types";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 
@@ -27,6 +28,7 @@ export default function SubscriptionsPage({ searchParams }: { searchParams: Prom
   const [page, setPage] = useState(1);
 
   const list = useSubscriptions({ ...filters, subscription_status: statuses, page, page_size: 20 });
+  const tenantNames = useTenantNames();
 
   return (
     <>
@@ -64,7 +66,7 @@ export default function SubscriptionsPage({ searchParams }: { searchParams: Prom
                 <TableHeader>
                   <TableRow>
                     <TableHead>ID</TableHead>
-                    <TableHead>Tenant</TableHead>
+                    <TableHead>Empresa</TableHead>
                     <TableHead>Plan</TableHead>
                     <TableHead>Precio</TableHead>
                     <TableHead>Estado</TableHead>
@@ -76,7 +78,16 @@ export default function SubscriptionsPage({ searchParams }: { searchParams: Prom
                   {res.data.map((s) => (
                     <TableRow key={s.id} data-clickable onClick={() => router.push(`/subscriptions/${s.id}`)}>
                       <TableCell className="font-mono text-xs">#{s.id}</TableCell>
-                      <TableCell>#{s.tenant_id}</TableCell>
+                      <TableCell>
+                        <Link
+                          href={`/tenants/${s.tenant_id}`}
+                          className="font-medium hover:underline"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {tenantNames.get(s.tenant_id) ?? "—"}
+                        </Link>
+                        <div className="font-mono text-xs text-muted-foreground">#{s.tenant_id}</div>
+                      </TableCell>
                       <TableCell className="font-medium">{s.plan?.name ?? `Plan #${s.plan_id}`}</TableCell>
                       <TableCell>
                         {s.plan_price
