@@ -303,11 +303,11 @@ function ReportView({ campaign }: { campaign: Campaign }) {
 }
 
 function ContentDialog({ campaign, onClose }: { campaign: Campaign; onClose: () => void }) {
-  const { html, error, pending } = useEmailPreview(campaign.subject, campaign.preheader, campaign.blocks);
+  const { html, loading } = useEmailPreview(campaign.subject, campaign.preheader, campaign.blocks);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={campaign.subject} className="max-w-3xl">
       <div className="overflow-y-auto">
-        <EmailPreviewFrame html={html} error={error} pending={pending} />
+        <EmailPreviewFrame html={html} loading={loading} />
       </div>
     </Dialog>
   );

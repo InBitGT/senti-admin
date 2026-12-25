@@ -79,6 +79,20 @@ export const emptyCampaign = (): CampaignInput => ({
   audience: { type: "all", recipients: "owner" },
 });
 
+const isComplete = (b: CampaignBlock) => {
+  const spec = BLOCKS[b.type];
+  if (!spec) return false;
+  if (spec.fields.some((f) => f.required && !b.fields[f.key]?.trim())) return false;
+  if (b.type === "button" && !/^https?:\/\/\S+\.\S+/.test(b.fields.url ?? "")) return false;
+  if (spec.rows && !(b.rows ?? []).some((r) => r.every((c) => c.trim()))) return false;
+  return true;
+};
+
+const previewBlocks = (blocks: CampaignBlock[]) =>
+  blocks
+    .filter(isComplete)
+    .map((b) => (BLOCKS[b.type].rows ? { ...b, rows: (b.rows ?? []).filter((r) => r.every((c) => c.trim())) } : b));
+
 const newBlock = (type: CampaignBlockType): CampaignBlock => ({
   type,
   fields: type === "button" ? { style: "primary" } : type === "spacer" ? { size: "md" } : {},
@@ -283,18 +297,23 @@ function AudienceEditor({ value, onChange }: { value: CampaignInput["audience"];
   );
 }
 
-export function EmailPreviewFrame({ html, pending, error }: { html: string; pending?: boolean; error?: string }) {
+export function EmailPreviewFrame({ html, loading }: { html: string; loading?: boolean }) {
   return (
     <div className="relative overflow-hidden rounded-lg border bg-muted">
-      {pending && (
-        <div className="absolute top-2 right-2">
+      {html ? (
+        <>
+          {loading && (
+            <div className="absolute top-2 right-2 rounded-full bg-background/80 p-1.5 shadow-xs">
+              <Spinner />
+            </div>
+          )}
+          <iframe title="Vista previa" sandbox="" srcDoc={html} className="h-[640px] w-full bg-white" />
+        </>
+      ) : loading ? (
+        <div className="flex h-[640px] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
           <Spinner />
+          Generando vista previa…
         </div>
-      )}
-      {error ? (
-        <div className="p-4 text-sm text-red-600">{error}</div>
-      ) : html ? (
-        <iframe title="Vista previa" sandbox="" srcDoc={html} className="h-[640px] w-full bg-white" />
       ) : (
         <div className="p-4 text-sm text-muted-foreground">Agrega contenido para ver la vista previa.</div>
       )}
@@ -307,8 +326,9 @@ export function useEmailPreview(subject: string, preheader: string, blocks: Camp
   const { mutate } = preview;
   const [html, setHtml] = useState("");
   const [icons, setIcons] = useState<string[]>([]);
-  const [error, setError] = useState("");
-  const payload = useMemo(() => JSON.stringify({ subject, preheader, blocks }), [subject, preheader, blocks]);
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const payload = useMemo(() => JSON.stringify({ subject, preheader, blocks: previewBlocks(blocks) }), [subject, preheader, blocks]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -316,19 +336,20 @@ export function useEmailPreview(subject: string, preheader: string, blocks: Camp
         onSuccess: (res) => {
           setHtml(res.html);
           setIcons(res.icons ?? []);
-          setError("");
+          setFailed(false);
+          setLoaded(true);
         },
-        onError: (e) => setError(errorMessage(e)),
+        onError: () => setFailed(true),
       });
     }, 600);
     return () => clearTimeout(t);
   }, [payload, mutate]);
 
-  return { html, icons, error, pending: preview.isPending };
+  return { html, icons, loading: preview.isPending || failed || !loaded };
 }
 
 export function CampaignEditor({ value, onChange }: { value: CampaignInput; onChange: (v: CampaignInput) => void }) {
-  const { html, icons, error, pending } = useEmailPreview(value.subject, value.preheader, value.blocks);
+  const { html, icons, loading } = useEmailPreview(value.subject, value.preheader, value.blocks);
   const [adding, setAdding] = useState<CampaignBlockType>("text");
   const set = <K extends keyof CampaignInput>(key: K, v: CampaignInput[K]) => onChange({ ...value, [key]: v });
   const setBlocks = (blocks: CampaignBlock[]) => set("blocks", blocks);
@@ -378,7 +399,10 @@ export function CampaignEditor({ value, onChange }: { value: CampaignInput; onCh
             {value.blocks.map((b, i) => (
               <div key={i} className="flex flex-col gap-3 rounded-lg border p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline">{BLOCKS[b.type].label}</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">{BLOCKS[b.type].label}</Badge>
+                    {!isComplete(b) && <span className="text-xs text-amber-600">Incompleto: no aparece en la vista previa</span>}
+                  </div>
                   <div className="flex gap-1">
                     <Button type="button" variant="ghost" size="icon-sm" aria-label="Subir" disabled={i === 0} onClick={() => move(i, -1)}>
                       <ArrowUpIcon />
@@ -434,7 +458,7 @@ export function CampaignEditor({ value, onChange }: { value: CampaignInput; onCh
 
       <div className="flex flex-col gap-2 xl:sticky xl:top-4 xl:self-start">
         <span className="text-sm font-medium">Vista previa</span>
-        <EmailPreviewFrame html={html} pending={pending} error={error} />
+        <EmailPreviewFrame html={html} loading={loading} />
       </div>
     </div>
   );
