@@ -23,6 +23,10 @@ export const ENDPOINT = {
     byId: (id: Id) => `${BO}/staff/${id}`,
     resetPassword: (id: Id) => `${BO}/staff/${id}/reset-password`,
   },
+  announcement: {
+    list: (query?: Query) => `${BO}/announcement${buildQuery(query)}`,
+    byId: (id: Id) => `${BO}/announcement/${id}`,
+  },
   campaign: {
     list: (query?: Query) => `${BO}/email-campaign${buildQuery(query)}`,
     byId: (id: Id) => `${BO}/email-campaign/${id}`,

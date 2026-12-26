@@ -7,6 +7,7 @@ export interface MenuModule {
   parent_id: number | null;
   active: boolean;
   roles_count: number;
+  new_until: string | null;
 }
 
 export interface MenuModuleInput {
@@ -16,6 +17,7 @@ export interface MenuModuleInput {
   path: string;
   parent_id: number | null;
   active?: boolean;
+  new_until?: string;
 }
 
 export interface Permission {

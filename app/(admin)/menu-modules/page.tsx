@@ -88,6 +88,16 @@ function ModuleForm({
       <Field label="Descripción">
         <Textarea value={form.description} onChange={(e) => set("description", e.target.value)} />
       </Field>
+      <Field label="Marcar como nuevo hasta" hint="La app muestra un punto azul en esta sección hasta esa fecha. Vacío = no es nuevo.">
+        <div className="flex gap-2">
+          <Input type="date" className="w-44" value={form.new_until ?? ""} onChange={(e) => set("new_until", e.target.value)} />
+          {form.new_until && (
+            <Button type="button" variant="ghost" onClick={() => set("new_until", "")}>
+              Quitar
+            </Button>
+          )}
+        </div>
+      </Field>
       {isEdit && (
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={form.active ?? true} onChange={(e) => set("active", e.target.checked)} />
@@ -106,6 +116,11 @@ function ModuleForm({
     </form>
   );
 }
+
+const toDateInput = (v: string | null | undefined) =>
+  v ? new Date(v).toLocaleDateString("en-CA", { timeZone: "America/Guatemala" }) : "";
+
+const isNew = (v: string | null | undefined) => !!v && new Date(v).getTime() > Date.now();
 
 export default function MenuModulesPage() {
   const { list, create, update, remove } = useMenuModules();
@@ -140,7 +155,7 @@ export default function MenuModulesPage() {
 
   const formInitial = (e: Editing): MenuModuleInput =>
     e.mode === "new"
-      ? { name: "", description: "", icon: "", path: "", parent_id: e.parentId }
+      ? { name: "", description: "", icon: "", path: "", parent_id: e.parentId, new_until: "" }
       : {
           name: e.module.name,
           description: e.module.description,
@@ -148,6 +163,7 @@ export default function MenuModulesPage() {
           path: e.module.path,
           parent_id: e.module.parent_id,
           active: e.module.active,
+          new_until: toDateInput(e.module.new_until),
         };
 
   const reactivate = (m: MenuModule) =>
@@ -199,6 +215,11 @@ export default function MenuModulesPage() {
                       <span className="flex items-center gap-2" style={{ paddingLeft: depth * 20 }}>
                         {depth > 0 && <CornerDownRightIcon className="size-3.5 text-muted-foreground" />}
                         <span className={depth === 0 ? "font-semibold" : "font-medium"}>{m.name}</span>
+                        {isNew(m.new_until) && (
+                          <Badge variant="info" title={`Hasta ${toDateInput(m.new_until)}`}>
+                            <span className="size-1.5 rounded-full bg-blue-500" /> Nuevo
+                          </Badge>
+                        )}
                         {depth === 0 && activeChildren(m.id) > 0 && (
                           <Badge variant="secondary">{activeChildren(m.id)} submódulos</Badge>
                         )}

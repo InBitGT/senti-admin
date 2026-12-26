@@ -23,6 +23,7 @@ import {
   WebhookIcon,
   XIcon,
   MailIcon,
+  MegaphoneIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -55,6 +56,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     items: [
       { href: "/tenants", label: "Tenants", icon: Building2Icon },
       { href: "/campaigns", label: "Campañas de correo", icon: MailIcon },
+      { href: "/announcements", label: "Anuncios en la app", icon: MegaphoneIcon },
       { href: "/webhooks", label: "Webhooks", icon: WebhookIcon },
       { href: "/deletions", label: "Eliminación de datos", icon: Trash2Icon },
     ],

@@ -56,6 +56,12 @@ const maps = {
     failed: ["Fallido", "danger"],
     canceled: ["Cancelado", "secondary"],
   },
+  announcement: {
+    live: ["Publicado", "success"],
+    scheduled: ["Programado", "info"],
+    expired: ["Finalizado", "secondary"],
+    inactive: ["Pausado", "outline"],
+  },
   campaign: {
     draft: ["Borrador", "secondary"],
     sending: ["Enviando", "info"],

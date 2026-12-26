@@ -33,6 +33,7 @@ export const qk = {
   roles: resource("roles", ["modules"]),
   staff: resource("staff"),
   campaigns: resource("campaigns", ["recipients"]),
+  announcements: resource("announcements"),
   operations: {
     all: ["bo", "operations"] as const,
     alerts: () => ["bo", "operations", "alerts"] as const,
