@@ -11,7 +11,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatDate, formatDateTime, formatInterval, formatMoney } from "@/lib/format";
+import { errorMessage, formatDate, formatDateTime, formatInterval, formatMoney } from "@/lib/format";
 import { useAddons, usePayments, usePlans, useSubscription } from "@/src/hooks";
 import type { ChangePlanPreview, SubscriptionAddon, SubscriptionDetail } from "@/src/types";
 import {
@@ -28,6 +28,61 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 
 type Sub = ReturnType<typeof useSubscription>;
+
+type SyncChange = { field: string; from: string; to: string };
+type SyncEntry = { at: Date; ms: number; ok: boolean; error?: string; changes: SyncChange[] };
+
+const card = (d: SubscriptionDetail) =>
+  d.gateway?.card_last4 ? `${d.gateway.card_brand ?? ""} •••• ${d.gateway.card_last4}`.trim() : "—";
+
+const SYNC_FIELDS: [string, (d: SubscriptionDetail) => string][] = [
+  ["Estado", (d) => d.subscription_status],
+  ["Estado en Recurrente", (d) => d.gateway?.gateway_status ?? "—"],
+  ["Plan", (d) => d.plan?.name ?? `#${d.plan_id}`],
+  ["Precio", (d) => (d.plan_price_id ? `#${d.plan_price_id}` : "—")],
+  ["Renovación", (d) => formatDate(d.renew_at)],
+  ["Fin", (d) => formatDate(d.end_at)],
+  ["Próximo intento de cobro", (d) => formatDateTime(d.gateway?.next_payment_attempt_at ?? d.next_payment_attempt_at)],
+  ["Vencida desde", (d) => formatDate(d.past_due_since)],
+  ["Cancela al final del periodo", (d) => (d.cancel_at_period_end ? "sí" : "no")],
+  ["Tarjeta", card],
+];
+
+const diffSync = (before: SubscriptionDetail, after: SubscriptionDetail): SyncChange[] =>
+  SYNC_FIELDS.map(([field, get]) => ({ field, from: get(before), to: get(after) })).filter((c) => c.from !== c.to);
+
+function SyncLog({ entries }: { entries: SyncEntry[] }) {
+  return (
+    <Card>
+      <CardHeader><CardTitle>Registro de sincronización con Recurrente</CardTitle></CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        {entries.map((e) => (
+          <div key={e.at.getTime()} className="flex flex-col gap-1 border-l-2 pl-3" style={{ borderColor: e.ok ? "#22c55e" : "#ef4444" }}>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={e.ok ? "success" : "danger"}>{e.ok ? "OK" : "Error"}</Badge>
+              <span className="tabular-nums">{formatDateTime(e.at.toISOString())}</span>
+              <span className="text-muted-foreground tabular-nums">{e.ms} ms</span>
+            </div>
+            {!e.ok ? (
+              <p className="text-red-600">{e.error}</p>
+            ) : e.changes.length === 0 ? (
+              <p className="text-muted-foreground">Sin cambios: los datos ya coincidían con Recurrente.</p>
+            ) : (
+              <ul className="flex flex-col gap-0.5">
+                {e.changes.map((c) => (
+                  <li key={c.field}>
+                    <span className="font-medium">{c.field}:</span>{" "}
+                    <span className="text-muted-foreground line-through">{c.from}</span> → <span>{c.to}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
 
 const LIMIT_LABEL: Record<string, string> = { users: "Usuarios", branches: "Sucursales", warehouses: "Bodegas" };
 const SOURCE_LABEL: Record<string, string> = { backoffice: "Backoffice", client: "Cliente", webhook: "Webhook" };
@@ -284,7 +339,29 @@ function SubscriptionView({ id, s, sub }: { id: number; s: SubscriptionDetail; s
   const router = useRouter();
   const payments = usePayments({ subscription_id: id, page_size: 10 });
   const [dialog, setDialog] = useState<null | "plan" | "pause" | "cancel" | "addon">(null);
+  const [syncLog, setSyncLog] = useState<SyncEntry[]>([]);
   const close = () => setDialog(null);
+
+  const runSync = () => {
+    const before = s;
+    const at = new Date();
+    const started = performance.now();
+    const record = (entry: Omit<SyncEntry, "at" | "ms">) => {
+      const full = { ...entry, at, ms: Math.round(performance.now() - started) };
+      console.info(`[sync] suscripción #${id}`, full);
+      setSyncLog((prev) => [full, ...prev].slice(0, 20));
+    };
+    console.info(`[sync] suscripción #${id}: sincronizando con Recurrente`);
+    sub.sync.mutate(undefined, {
+      ...notify<SubscriptionDetail>("Sincronizada con Recurrente", (after) =>
+        record({ ok: true, changes: after ? diffSync(before, after) : [] }),
+      ),
+      onError: (error: unknown) => {
+        notify("").onError(error);
+        record({ ok: false, error: errorMessage(error), changes: [] });
+      },
+    });
+  };
   const terminal = s.subscription_status === "canceled" || s.subscription_status === "expired";
 
   return (
@@ -301,7 +378,7 @@ function SubscriptionView({ id, s, sub }: { id: number; s: SubscriptionDetail; s
         description={`Tenant #${s.tenant_id} · ${s.plan?.name ?? `Plan #${s.plan_id}`}`}
         actions={
           <>
-            <Button variant="outline" disabled={sub.sync.isPending} onClick={() => sub.sync.mutate(undefined, notify("Sincronizada con Recurrente"))}>
+            <Button variant="outline" disabled={sub.sync.isPending} onClick={runSync}>
               {sub.sync.isPending ? <Spinner /> : <RefreshCwIcon />}
               Sincronizar
             </Button>
@@ -328,6 +405,8 @@ function SubscriptionView({ id, s, sub }: { id: number; s: SubscriptionDetail; s
           </>
         }
       />
+
+      {syncLog.length > 0 && <SyncLog entries={syncLog} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
