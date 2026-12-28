@@ -2,6 +2,7 @@
 
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { notify } from "@/components/common/mutation";
+import { toast } from "@/components/common/toaster";
 import { DescriptionList, EmptyState, Field, LoadingRows, PageHeader, QueryView } from "@/components/common/page";
 import { StatusBadge } from "@/components/common/status";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +31,7 @@ import { use, useState } from "react";
 type Sub = ReturnType<typeof useSubscription>;
 
 type SyncChange = { field: string; from: string; to: string };
-type SyncEntry = { at: Date; ms: number; ok: boolean; error?: string; changes: SyncChange[] };
+type SyncEntry = { at: Date; ms: number; ok: boolean; error?: string; changes: SyncChange[]; trace: string[] };
 
 const card = (d: SubscriptionDetail) =>
   d.gateway?.card_last4 ? `${d.gateway.card_brand ?? ""} •••• ${d.gateway.card_last4}`.trim() : "—";
@@ -66,7 +67,7 @@ function SyncLog({ entries }: { entries: SyncEntry[] }) {
             {!e.ok ? (
               <p className="text-red-600">{e.error}</p>
             ) : e.changes.length === 0 ? (
-              <p className="text-muted-foreground">Sin cambios: los datos ya coincidían con Recurrente.</p>
+              <p className="text-muted-foreground">Sin cambios en los datos de la suscripción.</p>
             ) : (
               <ul className="flex flex-col gap-0.5">
                 {e.changes.map((c) => (
@@ -76,6 +77,18 @@ function SyncLog({ entries }: { entries: SyncEntry[] }) {
                   </li>
                 ))}
               </ul>
+            )}
+            {e.trace.length > 0 ? (
+              <details open={!e.ok || e.changes.length === 0}>
+                <summary className="cursor-pointer text-muted-foreground">Pasos del servidor ({e.trace.length})</summary>
+                <pre className="mt-1 max-h-80 overflow-auto rounded-md bg-muted p-2 text-xs leading-relaxed whitespace-pre-wrap">
+                  {e.trace.join("\n")}
+                </pre>
+              </details>
+            ) : (
+              <p className="text-xs text-amber-600">
+                El servidor no devolvió pasos: transaction-service o payment-service no tienen la versión nueva desplegada.
+              </p>
             )}
           </div>
         ))}
@@ -347,18 +360,27 @@ function SubscriptionView({ id, s, sub }: { id: number; s: SubscriptionDetail; s
     const at = new Date();
     const started = performance.now();
     const record = (entry: Omit<SyncEntry, "at" | "ms">) => {
+      if (entry.trace.length) console.info(`[sync] suscripción #${id} pasos:\n${entry.trace.join("\n")}`);
       const full = { ...entry, at, ms: Math.round(performance.now() - started) };
       console.info(`[sync] suscripción #${id}`, full);
       setSyncLog((prev) => [full, ...prev].slice(0, 20));
     };
     console.info(`[sync] suscripción #${id}: sincronizando con Recurrente`);
     sub.sync.mutate(undefined, {
-      ...notify<SubscriptionDetail>("Sincronizada con Recurrente", (after) =>
-        record({ ok: true, changes: after ? diffSync(before, after) : [] }),
-      ),
+      onSuccess: (after) => {
+        const trace = after?.sync_trace ?? [];
+        const changes = after ? diffSync(before, after) : [];
+        if (after?.sync_error) {
+          toast.error(after.sync_error);
+          record({ ok: false, error: after.sync_error, changes, trace });
+          return;
+        }
+        toast.success("Sincronizada con Recurrente");
+        record({ ok: true, changes, trace });
+      },
       onError: (error: unknown) => {
-        notify("").onError(error);
-        record({ ok: false, error: errorMessage(error), changes: [] });
+        toast.error(errorMessage(error));
+        record({ ok: false, error: errorMessage(error), changes: [], trace: [] });
       },
     });
   };

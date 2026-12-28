@@ -32,6 +32,8 @@ export interface GatewayInfo {
 
 export interface SubscriptionDetail extends Subscription {
   gateway: GatewayInfo | null;
+  sync_trace?: string[];
+  sync_error?: string;
 }
 
 export interface SubscriptionFilters {
